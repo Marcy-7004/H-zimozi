@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Saját Filmtár</title>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #181c24;
+      --surface-hover: #232936;
+      --border: #2c3445;
+      --text: #f3f5f8;
+      --muted: #9aa4b5;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --film: #3b82f6;
+      --sorozat: #10b981;
+      --disney: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.4;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1.1rem;
+      padding: 10px 16px;
+      width: 260px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+    }
+
+    .domain-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .domain-btn.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+
+    .domain-btn:focus,
+    .domain-btn:hover {
+      border-color: var(--accent);
+      outline: none;
+      transform: scale(1.03);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn .count {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active .count {
+      background: rgba(0, 0, 0, 0.2);
+      color: #111;
+    }
+
+    .tab-btn:focus,
+    .tab-btn:hover {
+      border-color: var(--accent);
+      outline: none;
+      transform: scale(1.04);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-decoration: none;
+      color: var(--text);
+      min-height: 108px;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .card:hover,
+    .card:focus {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: scale(1.03);
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge-film { background: var(--film); }
+    .badge-sorozat { background: var(--sorozat); }
+    .badge-disney { background: var(--disney); }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      font-size: 1.3rem;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 14px;
+      border: 2px dashed var(--border);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      h1 { font-size: 1.6rem; }
+      .search-box { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Saját <span>Filmtár</span></h1>
+      <div class="controls">
+        <input type="text" id="search" class="search-box" placeholder="Keresés címre..." autocomplete="off">
+        <button type="button" id="domainToggle" class="domain-btn" title="Ha a régebbi .net linkek nem nyílnak meg, váltsd át mindet .pro-ra">
+          Linkek: Eredeti
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button type="button" class="tab-btn active" data-cat="Összes">Összes <span class="count" id="cnt-all">0</span></button>
+      <button type="button" class="tab-btn" data-cat="Filmek">Filmek <span class="count" id="cnt-filmek">0</span></button>
+      <button type="button" class="tab-btn" data-cat="Sorozatok">Sorozatok <span class="count" id="cnt-sorozatok">0</span></button>
+      <button type="button" class="tab-btn" data-cat="Disney mesék">Disney mesék <span class="count" id="cnt-disney">0</span></button>
+    </nav>
+
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <script>
+    const ITEMS = [
+  {
+    "title": "Amerika Kapitány: Az első bosszúálló",
+    "url": "https://jobbmintatv.pro/online/Amerika_Kapitany:_Az_elso_bosszuallo",
+    "category": "Filmek"
+  },
+  {
+    "title": "Az Amazonas kincse",
+    "url": "https://jobbmintatv.net/online/Az_Amazonas_kincse",
+    "category": "Filmek"
+  },
+  {
+    "title": "A bakancslista",
+    "url": "https://jobbmintatv.net/online/A_bakancslista",
+    "category": "Filmek"
+  },
+  {
+    "title": "A biztonság záloga",
+    "url": "https://jobbmintatv.net/online/A_biztonsag_zaloga",
+    "category": "Filmek"
+  },
+  {
+    "title": "A csajok bosszúja",
+    "url": "https://jobbmintatv.net/online/A_csajok_bosszuja",
+    "category": "Filmek"
+  },
+  {
+    "title": "A fantasztikus négyes",
+    "url": "https://jobbmintatv.pro/online/A_fantasztikus_negyes",
+    "category": "Filmek"
+  },
+  {
+    "title": "A Fantasztikus Négyes és az Ezüst Utazó",
+    "url": "https://jobbmintatv.pro/online/A_Fantasztikus_Negyes_es_az_Ezust_Utazo",
+    "category": "Filmek"
+  },
+  {
+    "title": "A hihetetlen Hulk",
+    "url": "https://jobbmintatv.net/online/A_hihetetlen_Hulk",
+    "category": "Filmek"
+  },
+  {
+    "title": "A Karib-tenger kalózai: A Fekete Gyöngy átka",
+    "url": "https://jobbmintatv.pro/online/A_Karib-tenger_kalozai:_A_Fekete_Gyongy_atka",
+    "category": "Filmek"
+  },
+  {
+    "title": "A Karib-tenger kalózai: A világ végén",
+    "url": "https://jobbmintatv.pro/online/A_Karib-tenger_kalozai:_A_vilag_vegen",
+    "category": "Filmek"
+  },
+  {
+    "title": "A kezdő",
+    "url": "https://jobbmintatv.pro/online/A_kezdo",
+    "category": "Filmek"
+  },
+  {
+    "title": "A könyvelő",
+    "url": "https://jobbmintatv.net/online/A_konyvelo",
+    "category": "Filmek"
+  },
+  {
+    "title": "A könyvelő 2.",
+    "url": "https://jobbmintatv.pro/online/A_konyvelo_2.",
+    "category": "Filmek"
+  },
+  {
+    "title": "A méhész",
+    "url": "https://jobbmintatv.pro/online/A_mehesz",
+    "category": "Filmek"
+  },
+  {
+    "title": "A múmia visszatér",
+    "url": "https://jobbmintatv.net/online/A_mumia_visszater",
+    "category": "Filmek"
+  },
+  {
+    "title": "A pusztító",
+    "url": "https://jobbmintatv.net/online/A_pusztito",
+    "category": "Filmek"
+  },
+  {
+    "title": "A szomszéd nője mindig zöldebb",
+    "url": "https://jobbmintatv.net/online/A_szomszed_noje_mindig_zoldebb",
+    "category": "Filmek"
+  },
+  {
+    "title": "A szupercsapat",
+    "url": "https://jobbmintatv.net/online/A_szupercsapat",
+    "category": "Filmek"
+  },
+  {
+    "title": "A Wall Street farkasa",
+    "url": "https://jobbmintatv.net/online/A_Wall_Street_farkasa",
+    "category": "Filmek"
+  },
+  {
+    "title": "Állj vagy jövök",
+    "url": "https://jobbmintatv.pro/online/Allj_vagy_jovok",
+    "category": "Filmek"
+  },
+  {
+    "title": "Baywatch",
+    "url": "https://jobbmintatv.pro/online/Baywatch",
+    "category": "Filmek"
+  },
+  {
+    "title": "Bérgyilkosék",
+    "url": "https://jobbmintatv.net/online/Bergyilkosek",
+    "category": "Filmek"
+  },
+  {
+    "title": "Boszorkányvadászok",
+    "url": "https://jobbmintatv.pro/online/Boszorkanyvadaszok",
+    "category": "Filmek"
+  },
+  {
+    "title": "Bölcsőd lesz a koporsód",
+    "url": "https://jobbmintatv.net/online/Bolcsod_lesz_a_koporsod",
+    "category": "Filmek"
+  },
+  {
+    "title": "Colombiana",
+    "url": "https://jobbmintatv.pro/online/Colombiana",
+    "category": "Filmek"
+  },
+  {
+    "title": "Csontdaráló",
+    "url": "https://jobbmintatv.net/online/Csontdaralo",
+    "category": "Filmek"
+  },
+  {
+    "title": "Dredd bíró",
+    "url": "https://jobbmintatv.net/online/Dredd_biro",
+    "category": "Filmek"
+  },
+  {
+    "title": "Éjjeli vérfarkas",
+    "url": "https://jobbmintatv.pro/online/Ejjeli_verfarkas",
+    "category": "Filmek"
+  },
+  {
+    "title": "Én, a robot",
+    "url": "https://jobbmintatv.net/online/En,_a_robot",
+    "category": "Filmek"
+  },
+  {
+    "title": "Fák jú, Tanár úr!",
+    "url": "https://jobbmintatv.pro/online/Fak_ju,_Tanar_ur!",
+    "category": "Filmek"
+  },
+  {
+    "title": "Halálfutam",
+    "url": "https://jobbmintatv.net/online/Halalfutam",
+    "category": "Filmek"
+  },
+  {
+    "title": "Hitman: A 47-es ügynök",
+    "url": "https://jobbmintatv.net/online/Hitman:_A_47-es_ugynok",
+    "category": "Filmek"
+  },
+  {
+    "title": "Indiana Jones és a sors tárcsája",
+    "url": "https://jobbmintatv.pro/online/Indiana_Jones_es_a_sors_tarcsaja",
+    "category": "Filmek"
+  },
+  {
+    "title": "Indul a bakterház",
+    "url": "https://jobbmintatv.net/online/Indul_a_bakterhaz",
+    "category": "Filmek"
+  },
+  {
+    "title": "Johnny English",
+    "url": "https://jobbmintatv.net/online/Johnny_English",
+    "category": "Filmek"
+  },
+  {
+    "title": "Johnny English újratöltve",
+    "url": "https://jobbmintatv.net/online/Johnny_English_ujratoltve",
+    "category": "Filmek"
+  },
+  {
+    "title": "Johnny English újra lecsap",
+    "url": "https://jobbmintatv.net/online/Johnny_English_ujra_lecsap",
+    "category": "Filmek"
+  },
+  {
+    "title": "John Wick",
+    "url": "https://jobbmintatv.net/online/John_Wick",
+    "category": "Filmek"
+  },
+  {
+    "title": "John Wick: 3. felvonás - Parabellum",
+    "url": "https://jobbmintatv.net/online/John_Wick:_3._felvonas_-_Parabellum",
+    "category": "Filmek"
+  },
+  {
+    "title": "Jöttünk, láttunk, visszamennénk",
+    "url": "https://jobbmintatv.net/online/Jottunk,_lattunk,_visszamennenk",
+    "category": "Filmek"
+  },
+  {
+    "title": "Jurassic World: Újjászületés",
+    "url": "https://jobbmintatv.pro/online/Jurassic_World:_Ujjaszuletes",
+    "category": "Filmek"
+  },
+  {
+    "title": "Jurassic World: Világuralom",
+    "url": "https://jobbmintatv.net/online/Jurassic_World:_Vilaguralom",
+    "category": "Filmek"
+  },
+  {
+    "title": "Kardhal",
+    "url": "https://jobbmintatv.pro/online/Kardhal",
+    "category": "Filmek"
+  },
+  {
+    "title": "Kincs, ami nincs",
+    "url": "https://jobbmintatv.pro/online/Kincs,_ami_nincs",
+    "category": "Filmek"
+  },
+  {
+    "title": "Lányok Dubajban",
+    "url": "https://jobbmintatv.pro/online/Lanyok_Dubajban",
+    "category": "Filmek"
+  },
+  {
+    "title": "Lopott idő",
+    "url": "https://jobbmintatv.net/online/Lopott_ido",
+    "category": "Filmek"
+  },
+  {
+    "title": "Lucy",
+    "url": "https://jobbmintatv.net/online/Lucy",
+    "category": "Filmek"
+  },
+  {
+    "title": "Made in Hungária",
+    "url": "https://jobbmintatv.pro/online/Made_in_Hungaria",
+    "category": "Filmek"
+  },
+  {
+    "title": "Másnaposok",
+    "url": "https://jobbmintatv.pro/online/Masnaposok",
+    "category": "Filmek"
+  },
+  {
+    "title": "Másnaposok 2.",
+    "url": "https://jobbmintatv.pro/online/Masnaposok_2.",
+    "category": "Filmek"
+  },
+  {
+    "title": "Míg a jackpot el nem választ",
+    "url": "https://jobbmintatv.net/online/Mig_a_jackpot_el_nem_valaszt",
+    "category": "Filmek"
+  },
+  {
+    "title": "Mr. Bean nyaral",
+    "url": "https://jobbmintatv.net/online/Mr._Bean_nyaral",
+    "category": "Filmek"
+  },
+  {
+    "title": "Napsütötte Toszkána",
+    "url": "https://jobbmintatv.net/online/Napsutotte_Toszkana",
+    "category": "Filmek"
+  },
+  {
+    "title": "Nekem 8",
+    "url": "https://jobbmintatv.net/online/Nekem_8",
+    "category": "Filmek"
+  },
+  {
+    "title": "Nincs kettő négy nélkül",
+    "url": "https://jobbmintatv.pro/online/Nincs_ketto_negy_nelkul",
+    "category": "Filmek"
+  },
+  {
+    "title": "Női szervek",
+    "url": "https://jobbmintatv.net/online/Noi_szervek",
+    "category": "Filmek"
+  },
+  {
+    "title": "Ocean's 8 - Az évszázad átverése",
+    "url": "https://jobbmintatv.pro/online/Ocean_s_8_-_Az_evszazad_atverese",
+    "category": "Filmek"
+  },
+  {
+    "title": "Parker",
+    "url": "https://jobbmintatv.net/online/Parker",
+    "category": "Filmek"
+  },
+  {
+    "title": "Párizsból szeretettel",
+    "url": "https://jobbmintatv.net/online/Parizsbol_szeretettel",
+    "category": "Filmek"
+  },
+  {
+    "title": "Peppermint: A bosszú angyala",
+    "url": "https://jobbmintatv.net/online/Peppermint:_A_bosszu_angyala",
+    "category": "Filmek"
+  },
+  {
+    "title": "Pofázunk és végünk",
+    "url": "https://jobbmintatv.net/online/Pofazunk_es_vegunk",
+    "category": "Filmek"
+  },
+  {
+    "title": "Pofázunk és végünk Miamiban",
+    "url": "https://jobbmintatv.net/online/Pofazunk_es_vegunk_Miamiban",
+    "category": "Filmek"
+  },
+  {
+    "title": "Rövidzárlat",
+    "url": "https://jobbmintatv.net/online/Rovidzarlat",
+    "category": "Filmek"
+  },
+  {
+    "title": "Sebhelyek",
+    "url": "https://jobbmintatv.pro/online/Sebhelyek",
+    "category": "Filmek"
+  },
+  {
+    "title": "Sokkal több mint testőr",
+    "url": "https://jobbmintatv.pro/online/Sokkal_tobb_mint_testor",
+    "category": "Filmek"
+  },
+  {
+    "title": "Szemfényvesztők",
+    "url": "https://jobbmintatv.pro/online/Szemfenyvesztok",
+    "category": "Filmek"
+  },
+  {
+    "title": "Szemfényvesztők 2",
+    "url": "https://jobbmintatv.pro/online/Szemfenyvesztok_2",
+    "category": "Filmek"
+  },
+  {
+    "title": "Szőke Kóla",
+    "url": "https://jobbmintatv.net/online/Szoke_Kola",
+    "category": "Filmek"
+  },
+  {
+    "title": "Tekken",
+    "url": "https://jobbmintatv.net/online/Tekken",
+    "category": "Filmek"
+  },
+  {
+    "title": "Terminátor - A halálosztó",
+    "url": "https://jobbmintatv.pro/online/Terminator_-_A_halaloszto",
+    "category": "Filmek"
+  },
+  {
+    "title": "Terminátor 2. - Az ítélet napja",
+    "url": "https://jobbmintatv.pro/online/Terminator_2._-_Az_itelet_napja",
+    "category": "Filmek"
+  },
+  {
+    "title": "Thor",
+    "url": "https://jobbmintatv.pro/online/Thor",
+    "category": "Filmek"
+  },
+  {
+    "title": "Tomb Raider",
+    "url": "https://jobbmintatv.net/online/Tomb_Raider",
+    "category": "Filmek"
+  },
+  {
+    "title": "Underworld",
+    "url": "https://jobbmintatv.net/online/Underworld",
+    "category": "Filmek"
+  },
+  {
+    "title": "Ügyféllista",
+    "url": "https://jobbmintatv.net/online/Ugyfellista",
+    "category": "Filmek"
+  },
+  {
+    "title": "Van Helsing",
+    "url": "https://jobbmintatv.net/online/Van_Helsing",
+    "category": "Filmek"
+  },
+  {
+    "title": "Vasember",
+    "url": "https://jobbmintatv.pro/online/Vasember",
+    "category": "Filmek"
+  },
+  {
+    "title": "Vesztesek bosszúja",
+    "url": "https://jobbmintatv.pro/online/Vesztesek_bosszuja",
+    "category": "Filmek"
+  },
+  {
+    "title": "Vissza a jövőbe",
+    "url": "https://jobbmintatv.pro/online/Vissza_a_jovobe",
+    "category": "Filmek"
+  },
+  {
+    "title": "Wanted",
+    "url": "https://jobbmintatv.pro/online/Wanted",
+    "category": "Filmek"
+  },
+  {
+    "title": "XXx",
+    "url": "https://jobbmintatv.pro/online/XXx",
+    "category": "Filmek"
+  },
+  {
+    "title": "xXx2: A következő fokozat",
+    "url": "https://jobbmintatv.pro/online/XXx2:_A_kovetkezo_fokozat",
+    "category": "Filmek"
+  },
+  {
+    "title": "Alapítvány",
+    "url": "https://jobbmintatv.net/online/Alapitvany",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Angyalbőrben",
+    "url": "https://jobbmintatv.net/online/angyalborben",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Az amerikai maffia titkos története",
+    "url": "https://jobbmintatv.net/online/Az_amerikai_maffia_titkos_tortenete",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Az elveszett ereklyék fosztogatói",
+    "url": "https://jobbmintatv.net/online/Az_elveszett_ereklyek_fosztogatoi",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Az elveszett világ (televíziós sorozat)",
+    "url": "https://jobbmintatv.net/online/Az_elveszett_vilag_(televizios_sorozat)",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "A The Strain. A kór",
+    "url": "https://jobbmintatv.net/online/A_The_Strain._A_kor/4_evad/",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Bűbájos boszorkák",
+    "url": "https://jobbmintatv.net/online/Bubajos_boszorkak",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Continuum",
+    "url": "https://jobbmintatv.net/online/Continuum",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Csillagkapu",
+    "url": "https://jobbmintatv.net/online/Csillagkapu",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Csillagkapu Univerzum",
+    "url": "https://jobbmintatv.net/online/Csillagkapu_Univerzum",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Dilizsaruk",
+    "url": "https://jobbmintatv.net/online/Dilizsaruk",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Eastwicki boszorkák",
+    "url": "https://jobbmintatv.net/online/Eastwicki_boszorkak",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Grimm",
+    "url": "https://jobbmintatv.pro/online/Grimm",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Gumimacik",
+    "url": "https://jobbmintatv.net/online/Gumimacik/1_evad/",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Időbevándorlók",
+    "url": "https://jobbmintatv.net/online/Idobevandorlok",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Kétbalkezesek",
+    "url": "https://jobbmintatv.net/online/Ketbalkezesek",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Különvélemény",
+    "url": "https://jobbmintatv.net/online/Kulonvelemeny",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Legacies - A sötétség öröksége",
+    "url": "https://jobbmintatv.net/online/Legacies_-_A_sotetseg_oroksege",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Magyar népmesék",
+    "url": "https://jobbmintatv.net/online/Magyar_nepmesek",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Mesék a kriptából",
+    "url": "https://jobbmintatv.net/online/Mesek_a_kriptabol",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Mr. Robot",
+    "url": "https://jobbmintatv.net/online/Mr._Robot",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Muskétások",
+    "url": "https://jobbmintatv.net/online/Musketasok",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Nils Holgersson csodálatos utazása a vadludakkal",
+    "url": "https://jobbmintatv.net/online/Nils_Holgersson_csodalatos_utazasa_a_vadludakkal",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Őslények kalandorai Új világ",
+    "url": "https://jobbmintatv.net/online/Oslenyek_kalandorai_Uj_vilag",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Sheena, a dzsungel királynője",
+    "url": "https://jobbmintatv.net/online/Sheena,_a_dzsungel_kiralynoje",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Sliders",
+    "url": "https://jobbmintatv.net/online/Sliders",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Szilaj, a szabadon száguldó",
+    "url": "https://jobbmintatv.net/online/Szilaj,_a_szabadn_szaguldo",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Született boszorkányok",
+    "url": "https://jobbmintatv.net/online/Szuletett_boszorkanyok",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Született feleségek",
+    "url": "https://jobbmintatv.net/online/Szuletett_felesegek",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Terminátor - Sarah Connor krónikái",
+    "url": "https://jobbmintatv.net/online/Terminator_-_Sarah_Connor_kronikai",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Vadászat Hitlerre",
+    "url": "https://jobbmintatv.net/online/Vadaszat_Hitlerre",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Vikingek",
+    "url": "https://jobbmintatv.net/online/Vikingek",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Westworld",
+    "url": "https://jobbmintatv.net/online/Westworld",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Xena, a harcos hercegnő",
+    "url": "https://jobbmintatv.net/online/Xena,_a_harcos_hercegno",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "X csapat",
+    "url": "https://jobbmintatv.net/online/X_csapat",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "X-akták",
+    "url": "https://jobbmintatv.net/online/X-aktak",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Zorro 2007",
+    "url": "https://jobbmintatv.net/online/Zorro_2007",
+    "category": "Sorozatok"
+  },
+  {
+    "title": "Aladdin",
+    "url": "https://jobbmintatv.pro/online/Aladdin",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Az oroszlánkirály",
+    "url": "https://jobbmintatv.pro/online/Az_oroszlankiraly",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "A dzsungel könyve",
+    "url": "https://jobbmintatv.pro/online/A_dzsungel_konyve",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "A kincses bolygó",
+    "url": "https://jobbmintatv.net/online/A_kincses_bolygo",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "A szépség és a szörnyeteg",
+    "url": "https://jobbmintatv.pro/online/A_szepseg_es_a_szornyeteg",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Croodék",
+    "url": "https://jobbmintatv.net/online/Croodek",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Csipkerózsika",
+    "url": "https://jobbmintatv.net/online/Csipkerozsika",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Dínó",
+    "url": "https://jobbmintatv.pro/online/Dino",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Eszeveszett birodalom",
+    "url": "https://jobbmintatv.pro/online/Eszeveszett_birodalom",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Fel!",
+    "url": "https://jobbmintatv.net/online/Fel!",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Herkules",
+    "url": "https://jobbmintatv.net/online/Herkules",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Hófehérke és a hét törpe",
+    "url": "https://jobbmintatv.net/online/Hofeherke_es_a_het_torpe",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Irány Eldorádó",
+    "url": "https://jobbmintatv.net/online/Irany_Eldorado",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Mackótestvér",
+    "url": "https://jobbmintatv.pro/online/Mackotestver",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Mackótestvér 2",
+    "url": "https://jobbmintatv.net/online/Mackotestver_2",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Pocahontas",
+    "url": "https://jobbmintatv.net/online/Pocahontas",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Polar Expressz",
+    "url": "https://jobbmintatv.net/online/Polar_Expressz",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Shrek",
+    "url": "https://jobbmintatv.pro/online/Shrek",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Shrek a vége, fuss el véle",
+    "url": "https://jobbmintatv.pro/online/Shrek_a_vege,_fuss_el_vele",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Shrek 2",
+    "url": "https://jobbmintatv.pro/online/Shrek_2",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Szörny Rt.",
+    "url": "https://jobbmintatv.pro/online/Szorny_Rt.",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "Tarzan",
+    "url": "https://jobbmintatv.net/online/Tarzan",
+    "category": "Disney mesék"
+  },
+  {
+    "title": "101 kiskutya",
+    "url": "https://jobbmintatv.pro/online/101_kiskutya",
+    "category": "Disney mesék"
+  }
+];
+
+    let currentCategory = "Összes";
+    let forcePro = false;
+
+    const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("search");
+    const domainToggle = document.getElementById("domainToggle");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+
+    document.getElementById("cnt-all").textContent = ITEMS.length;
+    document.getElementById("cnt-filmek").textContent = ITEMS.filter(i => i.category === "Filmek").length;
+    document.getElementById("cnt-sorozatok").textContent = ITEMS.filter(i => i.category === "Sorozatok").length;
+    document.getElementById("cnt-disney").textContent = ITEMS.filter(i => i.category === "Disney mesék").length;
+
+    function getBadgeClass(cat) {
+      if (cat === "Filmek") return "badge-film";
+      if (cat === "Sorozatok") return "badge-sorozat";
+      return "badge-disney";
+    }
+
+    function resolveUrl(url) {
+      if (forcePro) {
+        return url.replace("jobbmintatv.net", "jobbmintatv.pro");
+      }
+      return url;
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = ITEMS.filter(item => {
+        const matchCat = currentCategory === "Összes" || item.category === currentCategory;
+        const matchQuery = !q || item.title.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty">Nincs találat a keresésre.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const href = resolveUrl(item.url);
+        const domain = href.includes(".pro") ? ".pro" : ".net";
+        return `
+          <a class="card" href="${href}" target="_blank" rel="noopener noreferrer">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta">
+              <span class="badge ${getBadgeClass(item.category)}">${item.category}</span>
+              <span>${domain}</span>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.cat;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+
+    domainToggle.addEventListener("click", () => {
+      forcePro = !forcePro;
+      domainToggle.classList.toggle("active", forcePro);
+      domainToggle.textContent = forcePro ? "Linkek: Mind .pro" : "Linkek: Eredeti";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
